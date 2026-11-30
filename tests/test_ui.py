@@ -73,6 +73,8 @@ class UiTests(unittest.TestCase):
         self.assertIn("conda-env", dialog.pending_label.text())
         self.assertIn("flatpak-tool", dialog.unsupported_label.text())
         self.assertEqual(json.loads(dialog.document.toPlainText()), plan)
+        self.assertTrue(dialog.document.isHidden())
+        self.assertFalse(dialog.details_button.isChecked())
         button_box = dialog.findChild(QDialogButtonBox)
         self.assertIsNotNone(button_box)
         self.assertEqual(

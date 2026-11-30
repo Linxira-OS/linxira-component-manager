@@ -6,6 +6,7 @@ Comment=Configure capability bundles, runtimes, and development components
 Comment[zh_CN]=配置能力合集、运行时和开发组件
 Exec=/usr/bin/linxira-component-manager
 Icon=linxira-components
+StartupWMClass=linxira-component-manager
 Terminal=false
 Categories=System;PackageManager;
 Keywords=components;bundles;features;runtimes;software;

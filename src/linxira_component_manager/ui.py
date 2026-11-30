@@ -121,10 +121,29 @@ class PlanDialog(QDialog):
         notice.setObjectName("heroSubtitle")
         layout.addWidget(notice)
 
+        target_names = []
+        for target in targets:
+            if isinstance(target, dict):
+                name = target.get("name") or target.get("id") or target.get("package")
+            else:
+                name = target
+            if isinstance(name, str) and name:
+                target_names.append(name)
+        if target_names:
+            package_label = QLabel("Packages: " + ", ".join(target_names))
+            package_label.setWordWrap(True)
+            layout.addWidget(package_label)
+
+        # The raw backend plan is a debugging aid, not a user-facing document.
+        self.details_button = QPushButton("Show technical plan")
+        self.details_button.setCheckable(True)
+        self.details_button.toggled.connect(self._toggle_document)
+        layout.addWidget(self.details_button)
         self.document = QPlainTextEdit(json.dumps(plan, ensure_ascii=False, indent=2, sort_keys=True))
         self.document.setObjectName("codeView")
         self.document.setReadOnly(True)
         self.document.setAccessibleName("Complete backend transaction plan")
+        self.document.setVisible(False)
         layout.addWidget(self.document, 1)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Ok
@@ -135,6 +154,14 @@ class PlanDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def _toggle_document(self, checked: bool) -> None:
+        self.document.setVisible(checked)
+        self.details_button.setText(
+            "Hide technical plan" if checked else "Show technical plan"
+        )
+        if checked:
+            self.resize(900, 720)
 
 
 class MainWindow(QMainWindow):
@@ -216,6 +243,9 @@ class MainWindow(QMainWindow):
         tabs.addTab(self.details, "Details")
         tabs.addTab(self.preview, "Selection JSON")
         tabs.addTab(self.plan_preview, "Backend plan")
+        tabs.setTabVisible(1, False)
+        tabs.setTabVisible(2, False)
+        self.tabs = tabs
         splitter = QSplitter()
         splitter.addWidget(self.tree)
         splitter.addWidget(tabs)
@@ -233,6 +263,10 @@ class MainWindow(QMainWindow):
         buttons.setSpacing(12)
         buttons.addWidget(self.summary, 1)
         buttons.addWidget(save_button)
+        self.technical_button = QPushButton("Technical details")
+        self.technical_button.setCheckable(True)
+        self.technical_button.toggled.connect(self._toggle_technical_tabs)
+        buttons.addWidget(self.technical_button)
         buttons.addWidget(self.plan_button)
         layout = QVBoxLayout()
         layout.setContentsMargins(24, 20, 24, 20)
@@ -505,6 +539,12 @@ class MainWindow(QMainWindow):
             f"{len(selected)} unique leaf item(s), {len(document['selectedBundleIds'])} active bundle(s), "
             f"{invalid} invalid constraint(s). Leaf IDs are de-duplicated globally."
         )
+
+    def _toggle_technical_tabs(self, checked: bool) -> None:
+        self.tabs.setTabVisible(1, checked)
+        self.tabs.setTabVisible(2, checked)
+        if checked:
+            self.tabs.setCurrentIndex(1)
 
     def _current_changed(self, current: QTreeWidgetItem | None, _previous: QTreeWidgetItem | None) -> None:
         if current is None or self.catalog is None:

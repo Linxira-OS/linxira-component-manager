@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     application = QApplication(sys.argv[:1])
     apply_theme(application)
     application.setApplicationName("Quick System Runtime Setup")
+    application.setDesktopFileName("org.linxira.ComponentManager")
     application.setOrganizationName("Linxira OS")
     catalog = args.catalog or next(
         (path for path in DEFAULT_CATALOGS if path.is_file()), None
